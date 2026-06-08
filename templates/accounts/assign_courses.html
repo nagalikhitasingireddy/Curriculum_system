@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load curriculum_extras %}
+{% block title %}Assign Courses{% endblock %}
+{% block page_title %}Assign Courses to Faculty{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Course Assignments</h5>
+    </div>
+
+    <div class="card-body">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Course Code</th>
+                            <th>Course Title</th>
+                            <th>Assigned Faculty</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for course in courses %}
+                        <tr>
+                            <td>{{ course.code }}</td>
+
+                            <td>
+                                {{ course.title }}
+                                <div class="text-muted small">
+                                    {{ course.semester }}
+                                </div>
+                            </td>
+
+                            <td>
+                                <select
+                                    name="course_{{ course.pk }}"
+                                    class="form-select">
+
+                                    <option value="">
+                                        -- Unassigned --
+                                    </option>
+
+                                    {% for faculty in faculty_list %}
+                                    <option
+                                        value="{{ faculty.pk }}"
+                                        {% if assignments|get_item:course.pk == faculty.pk %}
+                                            selected
+                                        {% endif %}
+                                    >
+                                        {{ faculty.user.get_full_name }}
+                                    </option>
+                                    {% endfor %}
+
+                                </select>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Assignments
+            </button>
+
+            <a href="{% url 'accounts:hod_dashboard' %}"
+               class="btn btn-secondary">
+                Back
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

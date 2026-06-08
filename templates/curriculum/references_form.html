@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Reference Books{% endblock %}
+{% block page_title %}Reference Books{% endblock %}
+{% block nav_curriculum %}active{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="mb-1">Reference Books</h4>
+        <p class="text-muted mb-0">
+            {{ course.code }} - {{ course.title }}
+        </p>
+    </div>
+
+    <a href="{% url 'curriculum:course_detail' version.pk course.pk %}"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ ref_formset.management_form }}
+
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th width="10%">No.</th>
+                        <th>Citation</th>
+                        <th width="10%">Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reference-table-body">
+                    {% for form in ref_formset %}
+                    {{ form.id }}
+                    <tr>
+                        <td>
+                            {{ form.number }}
+                        </td>
+
+                        <td>
+                            {{ form.citation }}
+                            {% if form.citation.errors %}
+                                <div class="text-danger small">
+                                    {{ form.citation.errors }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-center">
+                            {% if form.instance.pk %}
+                                {{ form.DELETE }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+           
+            <button type="submit" class="btn btn-primary">
+                Save References
+            </button>
+
+            <a href="{% url 'curriculum:course_detail' version.pk course.pk %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="button" id="add-row-btn" class="btn btn-outline-success mb-3">
+    <i class="bi bi-plus-circle"></i> Add Reference
+</button>
+        </form>
+
+    </div>
+</div>
+<script>
+document.getElementById('add-row-btn').addEventListener('click', function () {
+
+    const totalForms = document.getElementById('id_references-TOTAL_FORMS');
+    const currentIndex = parseInt(totalForms.value);
+
+    const tbody = document.getElementById('reference-table-body');
+
+    const row = document.createElement('tr');
+
+    row.innerHTML = `
+        <td>
+            <input type="number"
+                   name="references-${currentIndex}-number"
+                   class="form-control">
+        </td>
+
+        <td>
+            <textarea
+                name="references-${currentIndex}-citation"
+                rows="2"
+                class="form-control"></textarea>
+        </td>
+
+        <td></td>
+    `;
+
+    tbody.appendChild(row);
+
+    totalForms.value = currentIndex + 1;
+});
+</script>
+{% endblock %}
